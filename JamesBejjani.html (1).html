@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Le Goût Authentique - Menu et Commandes</title>
+    <style>
+        /* --- 🍽️ STYLES DU THÈME RESTAURANT (CHALEUREUX/BOIS) --- */
+        :root {
+            --couleur-fond: #F5DEB3; /* Beige clair (nappe/papier) */
+            --couleur-bois: #8B4513; /* Marron foncé (bois) */
+            --couleur-accent: #A52A2A; /* Rouge brique/vin */
+            --couleur-bouton-bleu: #007bff; /* Bleu vif pour commander */
+            --couleur-texte: #333;
+        }
+
+        body {
+            background-color: var(--couleur-fond);
+            color: var(--couleur-texte);
+            font-family: 'Georgia', serif;
+            padding: 20px;
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--couleur-bois);
+            margin-bottom: 40px;
+            font-size: 3em;
+            text-transform: uppercase;
+            border-bottom: 5px solid var(--couleur-accent);
+            padding-bottom: 15px;
+        }
+        
+        h2 {
+            color: var(--couleur-accent);
+            padding-bottom: 5px;
+            margin-top: 0;
+            font-family: 'Palatino Linotype', serif;
+        }
+        h3 {
+            color: var(--couleur-bois);
+        }
+
+        /* --- FILTRES DE CATÉGORIE (MENU) --- */
+        .filter-menu {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .filter-menu button {
+            background-color: var(--couleur-accent);
+            color: white;
+            padding: 12px 25px;
+            margin: 5px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1em;
+            transition: background-color 0.3s, transform 0.1s;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+        }
+        .filter-menu button:hover {
+            background-color: #7b2020;
+            transform: translateY(-2px);
+        }
+
+        /* --- RECHERCHE ET CONTENEUR PRINCIPAL --- */
+        .search-container { 
+            margin-bottom: 30px; 
+            text-align: center;
+        }
+        #platSearch {
+            padding: 12px; 
+            border: 2px solid var(--couleur-bois); 
+            border-radius: 5px; 
+            width: 80%;
+            max-width: 500px;
+            font-size: 16px;
+        }
+        .menu-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: center;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+
+        /* --- 🖼️ STYLES POUR CHAQUE PLAT (PRODUCT-BOX) --- */
+        .plat-box { 
+            border: 1px solid var(--couleur-bois); 
+            width: 300px;
+            overflow: hidden;
+            background-color: white; 
+            border-radius: 8px; 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            cursor: pointer; 
+            transition: transform 0.3s;
+        }
+        .plat-box:hover {
+            transform: scale(1.02);
+        }
+
+        .plat-box img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            display: block;
+        }
+        .plat-info {
+            padding: 15px;
+            text-align: center;
+        }
+        .plat-info h3 {
+            margin-top: 0;
+            margin-bottom: 5px;
+        }
+        .plat-info p {
+            font-style: italic;
+            color: #666;
+            margin: 0;
+            font-size: 0.9em;
+        }
+
+        /* --- ⚙️ STYLES DE LA MODALE (DESCRIPTION ET COMMANDE) --- */
+        .modal {
+            display: none; 
+            position: fixed;
+            z-index: 1000; 
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.6); 
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 10% auto; 
+            padding: 30px;
+            border: 8px solid var(--couleur-accent); 
+            width: 90%;
+            max-width: 600px;
+            border-radius: 12px;
+            text-align: center;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .close-button {
+            color: #aaa;
+            float: right;
+            font-size: 35px;
+            font-weight: bold;
+            line-height: 1;
+        }
+
+        .close-button:hover,
+        .close-button:focus {
+            color: var(--couleur-accent);
+            text-decoration: none;
+            cursor: pointer;
+        }
+        
+        #modal-image {
+            max-width: 100%;
+            height: auto;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+        }
+
+        .commander-button {
+            background-color: var(--couleur-bouton-bleu); 
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            text-align: center;
+            text-decoration: none;
+            display: block;
+            width: 80%;
+            margin: 20px auto 0 auto;
+            font-size: 1.2em;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: background-color 0.3s, transform 0.1s;
+        }
+
+        .commander-button:hover {
+            background-color: #0056b3;
+            transform: scale(1.01);
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🌟 MENU DU GOÛT AUTHENTIQUE 🌟</h1>
+
+    <div class="filter-menu">
+        <button onclick="filterPlats('all')">Tout le Menu</button>
+        <button onclick="filterPlats('entree')">Entrées</button>
+        <button onclick="filterPlats('plat')">Plats Principaux</button>
+        <button onclick="filterPlats('dessert')">Desserts</button>
+    </div>
+
+    <div class="search-container">
+        <input type="text" id="platSearch" onkeyup="searchPlats()" placeholder="Rechercher un plat (ex: Lasagnes, Tiramisu)...">
+    </div>
+
+    <div class="menu-grid">
+        
+        <div class="plat-box" data-category="entree" data-id="salade chevre">
+            <img src="https://honestcooking.com/wp-content/uploads/2011/06/Salade-Chevre-Chaud-French-Goat-Cheese-Salad.jpg" width="400" height="300">
+            <div class="plat-info">
+                <h3>Salade de Chèvre Chaud</h3>
+                <p>Chèvre rôti, miel, noix, vinaigrette.</p>
+            </div>
+        </div>
+
+        <div class="plat-box" data-category="entree" data-id="soupe oignon">
+            <img src="data:image/jpeg;base64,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" width="400" height="300" >
+            <div class="plat-info">
+                <h3>Soupe à l'Oignon Gratinée</h3>
+                <p>Classique française, bouillon riche et fromage.</p>
+            </div>
+        </div>
+
+        <div class="plat-box" data-category="entree" data-id="oeufs mayo">
+            <img src="https://img-3.journaldesfemmes.fr/FFj2y38H2T_Dx2dd_C2QoayvI_k=/1500x/smart/7abdb1d56a5d48088719617414b1b7b0/ccmcms-jdf/29712245.jpg" width="400" height="300">
+            <div class="plat-info">
+                <h3>Œufs Durs Mayonnaise</h3>
+                <p>Deux œufs, mayonnaise maison, ciboulette.</p>
+            </div>
+        </div>
+
+        <div class="plat-box" data-category="entree" data-id="cassolette escargots">
+            <img src="https://www.francaise-de-gastronomie.fr/medias/cache//tm/recettes/cassolettes-66e2e3b9364c6.jpg" width="400" height="300">
+            <div class="plat-info">
+                <h3>Cassolette d'Escargots</h3>
+                <p>Escargots de Bourgogne, beurre persillé, ail.</p>
+            </div>
+        </div>
+
+        <div class="plat-box" data-category="entree" data-id="tartare thon">
+            <img src="https://images.ricardocuisine.com/services/recipes/3928-v2.jpg" width="400" height="300">
+            <div class="plat-info">
+                <h3>Tartare de Thon & Avocat</h3>
+                <p>Thon frais, avocat, sauce soja, sésame.</p>
+            </div>
+        </div>
+
+        <div class="plat-box" data-category="plat" data-id="steak frites">
+            <img src="https://expertfrais.fr/wp-content/uploads/2025/06/Recette-de-la-sauce-au-poivre-parfaite-pour-votre-steak-hache.jpg" width="400" height="300" >
+            <div class="plat-info">
+                <h3>Steak Frites Sauce Poivre</h3>
+                <p>Filet de bœuf, frites fraîches, sauce maison.</p>
+            </div>
+        </div>
+        
+        <div class="plat-box" data-category="plat" data-id="lasagnes">
+            <img src="https://img.cuisineaz.com/660x495/2024/07/26/i199120-lasagnes-a-la-bolognaise-facile.jpg" width="400" height="300" >
+            <div class="plat-info">
+                <h3>Lasagnes Bolognaise Maison</h3>
+                <p>Pâtes fraîches, bœuf, béchamel.</p>
+            </div>
+        </div>
+
+        <div class="plat-box" data-category="plat" data-id="pizza pepperoni">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSIBs7e7o7XerleIZd1lcC0xW2O9TlcgJFH1Q&s" width="400" height="300" >
+            <div class="plat-info">
+                <h3>Pizza Pepperoni Classique</h3>
+                <p>Sauce tomate maison, mozzarella fondante, et pepperoni épicé.</p>
+            </div>
+        </div>
+
+        <div class="plat-box" data-category="plat" data-id="saumon legumes">
+            <img src="https://cdn.chefclub.tools/uploads/recipes/cover-thumbnail/536bc90a-0925-4d34-a727-f0d90d507f54.jpg" width="400" height="300" >
+            <div class="plat-info">
+                <h3>Filet de Saumon Rôti</h3>
+                <p>Saumon grillé, purée de patates douces, sauce citronnée.</p>
+            </div>
+        </div>
+
+        <div class="plat-box" data-category="plat" data-id="risotto champignons">
+            <img src="https://images.prismic.io/nahrin/1ed37782-d1c2-4b9b-9421-d5578ff3ffb2_steinpilz-risotto-einfaches-und-schnelles-rezept.jpg?auto=compress,format" width="400" height="300">
+            <div class="plat-info">
+                <h3>Risotto aux Cèpes et Parmesan</h3>
+                <p>Riz Arborio, cèpes frais, crème et vieux parmesan.</p>
+            </div>
+        </div>
+
+        <div class="plat-box" data-category="dessert" data-id="tiramisu">
+            <img src="https://images.ctfassets.net/1p5r6txvlxu4/1fixE1EZE9rtTHR8h4zjad/19c20cff2edbe3c729c863197147092a/Galbani_Veritable_Tiramisu_opt2.jpg?w=768&h=541&fm=webp&q=100&fit=fill&f=center" width="400" height="300" >
+            <div class="plat-info">
+                <h3>Tiramisu Classique</h3>
+                <p>Mascarpone, café, cacao amer.</p>
+            </div>
+        </div>
+
+        <div class="plat-box" data-category="dessert" data-id="moelleux chocolat">
+            <img src="https://assets.afcdn.com/recipe/20221003/135677_w1024h1024c1cx1160cy690cxt0cyt0cxb2120cyb1414.jpg" width="400" height="300" >
+            <div class="plat-info">
+                <h3>Moelleux au Chocolat Cœur Coulant</h3>
+                <p>Gâteau chaud au chocolat noir intense et glace vanille.</p>
+            </div>
+        </div>
+
+        <div class="plat-box" data-category="dessert" data-id="creme brulee">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSuB9_jkszgNqivldxTYmkBmB42zVJd13SNog&s" width="400" height="300" >
+            <div class="plat-info">
+                <h3>Crème Brûlée à la Vanille</h3>
+                <p>Crème onctueuse, cassante caramélisée à la minute.</p>
+            </div>
+        </div>
+
+        <div class="plat-box" data-category="dessert" data-id="tarte pomme">
+            <img src="https://assets.afcdn.com/recipe/20230127/139908_w1024h1024c1cx1059cy707cxt0cyt0cxb2119cyb1414.webp" width="400" height="300">
+            <div class="plat-info">
+                <h3>Tarte Tatin Maison</h3>
+                <p>Tarte aux pommes caramélisées, boule de glace caramel.</p>
+            </div>
+        </div>
+
+        <div class="plat-box" data-category="dessert" data-id="mousse fruits">
+            <img src="https://ffcuisine.fr/wp-content/uploads/2025/06/1749224732-mousse-glacee-aux-fruits-rouges-dans-une-verrine.jpg" width="400" height="300" width="400">
+            <div class="plat-info">
+                <h3>Mousse aux Fruits Rouges</h3>
+                <p>Mousse légère, fraises, framboises et coulis frais.</p>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="plat-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-button">&times;</span>
+            <img id="modal-image" src="" alt="Image du plat">
+            <h2 id="modal-titre"></h2>
+            <p id="modal-description"></p>
+            <button id="commander-btn" class="commander-button">Commander</button>
+        </div>
+    </div>
+    
+    <script>
+            // ###################### BASE DE DONNÉES COMPLÈTE (15 PLATS) ######################
+            const dataPlats = {
+                // --- 5 ENTRÉES ---
+                salade_chevre: {
+                    titre: "Salade de Chèvre Chaud AOP",
+                    description: "Mélange de jeunes pousses, tomates cerises, croûtons de pain de campagne grillés au chèvre AOP et filet de miel d'acacia. Vinaigrette balsamique."
+                },
+                soupe_oignon: {
+                    titre: "Soupe à l'Oignon Gratinée",
+                    description: "Véritable classique de la cuisine française, préparée avec des oignons caramélisés lentement et servie avec un grand crouton et du Comté gratiné."
+                },
+                oeufs_mayo: {
+                    titre: "Œufs Durs Mayonnaise",
+                    description: "Deux œufs bio cuits à la perfection, accompagnés d'une mayonnaise fraîchement préparée maison, assaisonnée à la moutarde de Dijon."
+                },
+                cassolette_escargots: {
+                    titre: "Cassolette d'Escargots de Bourgogne",
+                    description: "Six escargots de Bourgogne, servis dans une cassolette avec une généreuse portion de beurre persillé, ail et une touche de vin blanc."
+                },
+                tartare_thon: {
+                    titre: "Tartare de Thon & Avocat",
+                    description: "Thon rouge frais coupé au couteau, mariné dans une sauce au soja, gingembre et huile de sésame. Servi avec des dés d'avocat et des toasts."
+                },
+                // --- 5 PLATS PRINCIPAUX ---
+                steak_frites: {
+                    titre: "Steak Frites Sauce Poivre",
+                    description: "Filet de bœuf de race (200g), cuit à votre convenance, servi avec des frites maison croustillantes et notre sauce au poivre vert signature."
+                },
+                lasagnes: {
+                    titre: "Lasagnes Bolognaise Maison",
+                    description: "Pâtes fraîches, sauce bolognaise riche mijotée pendant 4 heures, et une béchamel crémeuse gratinée au four. Servies avec une touche de basilic frais."
+                },
+                pizza_pepperoni: {
+                    titre: "Pizza Pepperoni Classique",
+                    description: "La Pepperoni incontournable : pâte fine et croustillante, sauce tomate fraîche, généreuse couche de mozzarella et rondelles de pepperoni légèrement épicées."
+                },
+                saumon_legumes: {
+                    titre: "Filet de Saumon Rôti",
+                    description: "Filet de saumon frais (180g) rôti au four, accompagné d'une purée onctueuse de patates douces et d'une sauce vierge au citron et aux herbes."
+                },
+                risotto_champignons: {
+                    titre: "Risotto aux Cèpes et Parmesan",
+                    description: "Riz Arborio crémeux, cuisiné avec un bouillon de légumes et des cèpes frais, terminé avec une noix de beurre et du vieux parmesan râpé."
+                },
+                // --- 5 DESSERTS ---
+                tiramisu: {
+                    titre: "Tiramisu Classique",
+                    description: "Dessert italien traditionnel à base de biscuits à la cuillère trempés dans du café, de mascarpone, et saupoudré de cacao amer pur. Préparé le jour même."
+                },
+                moelleux_chocolat: { 
+                    titre: "Moelleux au Chocolat Cœur Coulant",
+                    description: "Moelleux fait minute, préparé avec 70% de cacao noir. Servi tiède avec une boule de glace vanille et un coulis de framboise. Le dessert parfait pour finir le repas."
+                },
+                creme_brulee: {
+                    titre: "Crème Brûlée à la Vanille",
+                    description: "Crème pâtissière à la vanille de Madagascar, cuite lentement et recouverte d'une couche de sucre de canne caramélisée à la minute devant vous."
+                },
+                tarte_pomme: {
+                    titre: "Tarte Tatin Maison",
+                    description: "Véritable tarte Tatin inversée aux pommes caramélisées, pâte feuilletée croustillante, servie tiède avec une boule de glace à la vanille bourbon."
+                },
+                mousse_fruits: {
+                    titre: "Mousse aux Fruits Rouges",
+                    description: "Mousse de yaourt grec très légère, mélangée à un coulis de fraises, framboises et mûres fraîches, garnie de quelques feuilles de menthe."
+                }
+            };
+
+            const modal = document.getElementById('plat-modal');
+            const closeButton = document.querySelector('.close-button');
+            const modalTitre = document.getElementById('modal-titre');
+            const modalDescription = document.getElementById('modal-description');
+            const modalImage = document.getElementById('modal-image');
+            const commanderBtn = document.getElementById('commander-btn');
+            const menuGrid = document.querySelector('.menu-grid');
+
+            // --- GESTION DU CLIC SUR L'IMAGE (OU LA BOÎTE) ---
+            menuGrid.addEventListener('click', (event) => {
+                let targetBox = event.target.closest('.plat-box');
+                if (targetBox) {
+                    const platId = targetBox.getAttribute('data-id').replace(' ', '_'); // Remplace espace par underscore pour correspondre à dataPlats
+                    const platData = dataPlats[platId];
+
+                    // Récupère l'image de la boîte cliquée (ne touche pas à l'HTML)
+                    const platImageSrc = targetBox.querySelector('img').src; 
+
+                    if (platData) {
+                        // Met à jour le contenu de la modale
+                        modalTitre.textContent = platData.titre;
+                        modalDescription.textContent = platData.description;
+                        modalImage.src = platImageSrc; // Utilise l'image du plat
+                        modalImage.alt = platData.titre;
+                        
+                        // Attache l'ID du plat au bouton de commande
+                        commanderBtn.setAttribute('data-plat-id', platId);
+                        
+                        modal.style.display = "block";
+                    }
+                }
+            });
+
+            // --- FERMETURE DE LA MODALE VIA LE BOUTON X ---
+            closeButton.addEventListener('click', () => {
+                modal.style.display = "none";
+            });
+
+            // --- FERMETURE DE LA MODALE VIA UN CLIC EN DEHORS ---
+            window.addEventListener('click', (event) => {
+                if (event.target === modal) {
+                    modal.style.display = "none";
+                }
+            });
+
+            // --- GESTION DU BOUTON COMMANDER ---
+            commanderBtn.addEventListener('click', (event) => {
+                const platId = event.target.getAttribute('data-plat-id');
+                const platData = dataPlats[platId];
+
+                if (platData) {
+                    // Vous pouvez remplacer 'alert' par une fonction d'ajout au panier
+                    alert(`Plat ajouté au panier : ${platData.titre}`);
+                    modal.style.display = "none";
+                }
+            });
+
+            // --- GESTION DU FILTRE PAR CATÉGORIE (Appelé par les boutons du menu) ---
+            function filterPlats(category) {
+                const plats = document.querySelectorAll('.plat-box');
+                plats.forEach(plat => {
+                    const platCategory = plat.getAttribute('data-category');
+                    if (category === 'all' || platCategory === category) {
+                        plat.style.display = 'block';
+                    } else {
+                        plat.style.display = 'none';
+                    }
+                });
+            }
+
+            // --- GESTION DE LA BARRE DE RECHERCHE (Appelé par l'input) ---
+            function searchPlats() {
+                const searchTerm = document.getElementById('platSearch').value.toLowerCase();
+                const plats = document.querySelectorAll('.plat-box');
+
+                plats.forEach(plat => {
+                    const title = plat.querySelector('h3').textContent.toLowerCase();
+                    const category = plat.getAttribute('data-category');
+                    const isVisible = title.includes(searchTerm) || category.includes(searchTerm);
+
+                    if (isVisible) {
+                        plat.style.display = 'block';
+                    } else {
+                        plat.style.display = 'none';
+                    }
+                });
+            }
+        </script>
+
+</body>
+</html>
